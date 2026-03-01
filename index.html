@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS105 - Drawing Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="style/main.css" rel="stylesheet" type="text/css">
+</head>
+
+<body>
+    <!-- Particle effect -->
+    <script src="src/particles.js"></script>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">CS105</div>
+            <div class="logo-sub">INTERACTIVE DRAWING TOOL</div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-label">ALGORITHM SELECT</div>
+            <div class="algo-list">
+                <button class="algo-btn active" data-algo="dda">
+                    <span class="algo-icon">⟋</span>
+                    <span class="algo-name">DDA Algorithm</span>
+                </button>
+                <button class="algo-btn" data-algo="bresenham">
+                    <span class="algo-icon">⟍</span>
+                    <span class="algo-name">Bresenham Line</span>
+                </button>
+                <button class="algo-btn" data-algo="midpoint">
+                    <span class="algo-icon">○</span>
+                    <span class="algo-name">Midpoint Circle</span>
+                </button>
+                <button class="algo-btn" data-algo="ellipse">
+                    <span class="algo-icon">⬭</span>
+                    <span class="algo-name">Midpoint Ellipse</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-label">HƯỚNG DẪN</div>
+            <div class="instructions">
+                <div class="instruction-item">
+                    <span class="key-badge">Click</span>
+                    <span>Đặt điểm / Vẽ</span>
+                </div>
+                <div class="instruction-item">
+                    <span class="key-badge">ESC</span>
+                    <span>Kết thúc vẽ</span>
+                </div>
+                <div class="instruction-item">
+                    <span class="key-badge">Reset</span>
+                    <span>Xóa canvas</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+        <header class="topbar">
+            <h1 class="algo-title" id="algo-title">DDA Algorithm</h1>
+            <div class="topbar-actions">
+                <button id="reset" class="btn-reset">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12a9 9 0 1 1 3.5 7.1" />
+                        <polyline points="3 3 3 12 12 12" />
+                    </svg>
+                    Reset
+                </button>
+            </div>
+        </header>
+
+        <div class="canvas-wrapper">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <footer class="footer">
+            <span>© BuiNgocThienThanh</span>
+        </footer>
+    </main>
+
+    <!-- Hidden select for JS compatibility -->
+    <select id="algorithm" style="display:none;">
+        <option value="dda">DDA Algorithm</option>
+        <option value="bresenham">Bresenham Line</option>
+        <option value="midpoint">Midpoint Circle</option>
+        <option value="ellipse">Midpoint Ellipse</option>
+    </select>
+
+    <script>
+        // Algorithm titles
+        const algoTitles = {
+            dda: "DDA Algorithm",
+            bresenham: "Bresenham's Line Drawing",
+            midpoint: "Midpoint Circle Drawing",
+            ellipse: "Midpoint Ellipse Drawing"
+        };
+
+        let script;
+        const select = document.getElementById("algorithm");
+        const titleEl = document.getElementById("algo-title");
+        const algoBtns = document.querySelectorAll(".algo-btn");
+
+        // Handle algorithm button clicks
+        algoBtns.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                const algo = this.getAttribute("data-algo");
+
+                // Update active state
+                algoBtns.forEach(function (b) { b.classList.remove("active"); });
+                this.classList.add("active");
+
+                // Update title
+                titleEl.textContent = algoTitles[algo] || algo;
+
+                // Trigger algorithm load
+                select.value = algo;
+                select.dispatchEvent(new Event("change"));
+            });
+        });
+
+        // Script loading
+        select.addEventListener("change", function () {
+            if (typeof window._cleanup === "function") {
+                window._cleanup();
+                window._cleanup = null;
+            }
+            if (script) document.body.removeChild(script);
+            script = document.createElement("script");
+            script.src = "src/" + this.value + ".js";
+            document.body.appendChild(script);
+        });
+
+        // Load default
+        select.dispatchEvent(new Event("change"));
+    </script>
+</body>
+
+</html>
